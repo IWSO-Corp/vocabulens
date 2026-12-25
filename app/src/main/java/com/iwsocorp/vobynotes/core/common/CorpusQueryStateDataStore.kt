@@ -84,6 +84,10 @@ class CorpusQueryStateDataStore @Inject constructor(
         else prefs[Keys.DATA_USAGE] = isInfoShowed
     }
 
+    /**
+     * The filter and sort settings shared across notes. When no preferences are saved,
+     * show all marks and sort by word in ascending order, matching [CorpusQueryState].
+     */
     val queryState: Flow<CorpusQueryState> = context.dataStore.data.map { prefs ->
         val mark = prefs[Keys.MARK]?.let { Mark.valueOf(it) }
         val sortBy = prefs[Keys.SORT_BY]?.let { SortBy.valueOf(it) } ?: SortBy.WORD
@@ -92,6 +96,13 @@ class CorpusQueryStateDataStore @Inject constructor(
         CorpusQueryState(mark, sortBy, sortOrder)
     }
 
+    /**
+     * Saves enum names in one edit. A null mark removes the filter key, while
+     * [Mark.UNMARKED] saves a filter for entries that have yet to be marked.
+     *
+     * [queryState] reads these names with `valueOf`. Renaming an enum constant
+     * requires handling the old name in existing preferences.
+     */
     suspend fun saveQueryState(state: CorpusQueryState) = context.dataStore.edit { prefs ->
         state.mark?.let { prefs[Keys.MARK] = it.name } ?: prefs.remove(Keys.MARK)
         prefs[Keys.SORT_BY] = state.sortBy.name
