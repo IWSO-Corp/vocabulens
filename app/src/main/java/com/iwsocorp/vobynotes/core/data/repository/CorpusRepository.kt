@@ -160,6 +160,16 @@ interface CorpusRepository {
     fun getCorpusById(id: String): Flow<Corpus>
     fun searchCorpus(query: String): Flow<PagingData<CorpusWithNote>>
     fun getAllCorpus(): Flow<PagingData<Corpus>>
+
+    /**
+     * Pages entries in [noteId], or across all notes when [noteId] is empty.
+     * Pass null for [mark] to include every mark, or [Mark.UNMARKED] to select
+     * only unmarked entries.
+     *
+     * The Room query matches [SortBy.column] and [SortOrder.value]. For example,
+     * [SortBy.CREATED_AT] maps to `createdAt`. Add both directions to the DAO's
+     * ORDER BY clauses when introducing a new sort column.
+     */
     fun getPagedCorpus(
         noteId: String,
         mark: Mark?,

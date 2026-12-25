@@ -50,6 +50,11 @@ class NoteViewModel @Inject constructor(
         )
     }
 
+    /**
+     * Switches to a new paging flow for [noteId] whenever [queryState] changes.
+     * Each new PagingData generation starts numbering entries at one. The number is
+     * for display and can change when the user filters or sorts the list.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getPagedCorpus(noteId: String): Flow<PagingData<Corpus>> =
         queryState.flatMapLatest { state ->
